@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Google Sans Flex', 'Google Sans', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #ffffff;
+  --color-panel: #f0f4f9;
+  --color-panel-2: #e9eef6;
+  --color-hover: #dde3ea;
+  --color-line: #e1e3e1;
+  --color-line-strong: #c4c7c5;
+  --color-ink: #1f1f1f;
+  --color-ink-soft: #444746;
+  --color-muted: #5f6368;
+  --color-blue: #0b57d0;
+  --color-blue-wash: #d3e3fd;
+  --color-green: #146c2e;
+  --color-green-wash: #e1f3e4;
+  --color-amber: #7a4f01;
+  --color-amber-wash: #fdefd0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+
+  button:not(:disabled),
+  summary,
+  select,
+  input[type='checkbox'] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--color-blue);
+  }
+
+  dialog {
+    color: inherit;
+  }
+
+  dialog::backdrop {
+    background: rgb(31 31 31 / 0.4);
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@utility gradient-text {
+  background: linear-gradient(90deg, #4285f4, #9b72cb 55%, #d96570);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility gradient-fill {
+  background: linear-gradient(90deg, #4285f4, #9b72cb 55%, #d96570);
+}
+
+@utility gradient-wash {
+  background: linear-gradient(135deg, #eaf1fe, #f3ecfa 55%, #fbeef0);
+}
+
+@utility field {
+  width: 100%;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.9rem;
+}
