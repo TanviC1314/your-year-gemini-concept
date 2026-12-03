@@ -3,7 +3,7 @@ import { personalProfile } from '../data/personal'
 import { sampleProfile } from '../data/sample'
 import { buildPlan } from '../lib/plan'
 import { RECAP_LIMIT } from '../lib/recap'
-import type { Achievement, Challenge, ChatMessage, Goal, PlanGoal, Profile, Skill, Theme } from '../types'
+import type { Achievement, Challenge, ChatMessage, PlanGoal, Profile, Skill, Theme } from '../types'
 
 export const PROFILES: Profile[] = [personalProfile, sampleProfile]
 
@@ -11,7 +11,6 @@ export interface ProfileState {
   achievements: Achievement[]
   /** Ids of removed entries. They keep their place, so restoring puts them back where they were. */
   removed: string[]
-  goals: Goal[]
   challenges: Challenge[]
   plan: PlanGoal[]
   chat: ChatMessage[]
@@ -23,7 +22,6 @@ export interface ProfileState {
 const freshState = (profile: Profile): ProfileState => ({
   achievements: profile.achievements,
   removed: [],
-  goals: profile.goals,
   challenges: profile.challenges,
   plan: buildPlan(profile.plans),
   chat: [],
@@ -31,7 +29,7 @@ const freshState = (profile: Profile): ProfileState => ({
   sources: { conversations: true, details: true },
 })
 
-const KEY = 'your-year-gemini:v2'
+const KEY = 'your-year-gemini:v3'
 interface Saved {
   activeId: string
   byProfile: Record<string, ProfileState>

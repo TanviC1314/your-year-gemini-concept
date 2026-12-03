@@ -57,7 +57,7 @@ const achievements: Achievement[] = [
 export const sampleProfile: Profile = {
   id: 'sample',
   name: 'Sam',
-  switcherLabel: 'Sam · illustrative sample',
+  switcherLabel: 'Sam · illustrative profile',
   notice: 'Sam is invented. Every achievement and conversation quote in this profile is illustrative.',
   achievements,
   skills: [
@@ -71,11 +71,6 @@ export const sampleProfile: Profile = {
     { label: 'Showing your work', note: 'A talk, a site, a portfolio' },
     { label: 'Steady practice', note: 'Running and coursework' },
     { label: 'Looking after people', note: 'A garden site and a dinner' },
-  ],
-  goals: [
-    { id: 'g-speak', earlier: '“I want to be less scared of presenting.” (February)', later: 'Presented to your team', reached: true, achievementId: 'talk' },
-    { id: 'g-run', earlier: '“Maybe I could run 5 km by summer.” (March)', later: 'Ran 5 km in June', reached: true, achievementId: 'run' },
-    { id: 'g-folio', earlier: '“I need a portfolio by the end of the year.” (May)', later: 'Two case studies drafted', reached: false, achievementId: 'portfolio' },
   ],
   challenges: [
     { id: 'c-nerves', challenge: 'Nerves about speaking up', progress: 'Rehearsed, then presented to your team.', achievementId: 'talk' },

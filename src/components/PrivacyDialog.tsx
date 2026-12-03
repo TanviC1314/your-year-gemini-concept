@@ -8,7 +8,7 @@ export function PrivacyDialog({ onClose }: { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const sources = [
     { key: 'details' as const, title: 'Personal context', note: 'Background details given about you' },
-    { key: 'conversations' as const, title: 'Conversations', note: 'Chat history (only the sample profile has any)' },
+    { key: 'conversations' as const, title: 'Conversations', note: 'Chat history (only the illustrative profile has any)' },
   ]
 
   return (

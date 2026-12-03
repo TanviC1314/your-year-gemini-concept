@@ -24,6 +24,8 @@ export interface Achievement {
   why: string
   /** 1–12, or null when no month is known. Never guessed. */
   month: number | null
+  /** The month is a placeholder, not something the person told us. */
+  sampleMonth?: boolean
   category: Category
   status: Status
   evidence: Evidence[]
@@ -42,14 +44,6 @@ export interface Skill {
 export interface Theme {
   label: string
   note: string
-}
-
-export interface Goal {
-  id: string
-  earlier: string
-  later: string
-  reached: boolean
-  achievementId?: string
 }
 
 export interface Challenge {
@@ -80,23 +74,15 @@ export interface Profile {
   achievements: Achievement[]
   skills: Skill[]
   themes: Theme[]
-  goals: Goal[]
   challenges: Challenge[]
   plans: PlanLibrary
 }
 
-export type Cadence = 'milestones' | 'weekly' | 'daily'
-
 export interface Task {
   id: string
   text: string
-  done: boolean
-  /** Times pushed back. */
-  postponed: number
   /** Milestones only. */
   month?: number
-  /** Written by the person, so regenerating keeps it. */
-  own?: boolean
 }
 
 export interface PlanGoal {
@@ -104,11 +90,9 @@ export interface PlanGoal {
   category: PlanCategory
   title: string
   basis: string
-  variant: number
   milestones: Task[]
   weekly: Task[]
   daily: Task[]
-  own?: boolean
 }
 
 export interface ChatMessage {

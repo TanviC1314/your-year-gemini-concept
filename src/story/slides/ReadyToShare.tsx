@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AchievementForm } from '../../components/AchievementForm'
 import { Button, IconButton } from '../../components/ui'
 import { CLOSING_LINE, drawRecap, loadRecapFonts, RECAP_LIMIT, recapText, type Recap } from '../../lib/recap'
-import { monthName } from '../../lib/util'
+import { monthName, realMonth } from '../../lib/util'
 import { useStore } from '../../state/store'
 import type { Achievement } from '../../types'
 import { Rise, UndoBar } from '../parts'
@@ -18,12 +18,13 @@ export function ReadyToShare() {
 
   const chosen = completed.filter((a) => state.shared.includes(a.id)).slice(0, RECAP_LIMIT)
   const full = chosen.length >= RECAP_LIMIT
-  const chosenKey = JSON.stringify(chosen.map((a) => [a.id, a.title, a.month]))
+  const chosenKey = JSON.stringify(chosen.map((a) => [a.id, a.title, a.month, a.sampleMonth]))
 
   const recap = useMemo<Recap>(
     () => ({
       name: include.name ? profile.name : '',
-      achievements: chosen.map(({ title, month }) => ({ title, month })),
+      // Placeholder months never leave the app.
+      achievements: chosen.map((a) => ({ title: a.title, month: realMonth(a) })),
       skills: include.skills ? skills.slice(0, 6).map((s) => s.name) : [],
       themes: include.themes ? themes.slice(0, 3).map((t) => t.label) : [],
       illustrative: profile.id === 'sample',
@@ -80,7 +81,7 @@ export function ReadyToShare() {
 
   return (
     <div>
-      <header className="mb-4 text-center">
+      <header className="mb-1 text-center">
         <p className="mb-2 text-xs font-semibold tracking-[0.2em] uppercase opacity-70">Your Year, Ready to Share</p>
         <p className="mx-auto max-w-2xl text-lg opacity-85 sm:text-xl">You may have spent the year focusing on what you haven’t achieved.</p>
         <motion.h2
@@ -109,7 +110,7 @@ export function ReadyToShare() {
                       <span>
                         {a.title}
                         <span className="block text-xs text-muted">
-                          {monthName(a.month)}
+                          {realMonth(a) ? monthName(a.month) : a.category}
                           {a.sensitive && ' · Sensitive: left out unless you choose it'}
                         </span>
                       </span>
@@ -138,7 +139,7 @@ export function ReadyToShare() {
         </Rise>
 
         <Rise order={4} className="mx-auto w-full max-w-72">
-          <canvas ref={canvas} role="img" aria-label={`Recap preview. ${recapText(recap)}`} className="w-full rounded-3xl shadow-2xl" />
+          <canvas ref={canvas} role="img" aria-label={`Recap preview. ${recapText(recap)}`} className="mx-auto block w-[min(100%,30dvh)] rounded-3xl shadow-2xl" />
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <Button variant="tonal" onClick={download} disabled={!chosen.length}>
               <Download size={15} /> Download

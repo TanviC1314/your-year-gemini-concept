@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { SUGGESTED_QUESTIONS } from '../lib/answers'
-import { monthName, REVIEW_YEAR } from '../lib/util'
+import { monthName, realMonth, REVIEW_YEAR } from '../lib/util'
 import { useStore } from '../state/store'
 import type { Achievement, ChatMessage } from '../types'
 import { Composer } from './Composer'
@@ -132,7 +132,7 @@ export function Chat({ onAsk, onOpenStory, fresh }: Props) {
       {open && (
         <Modal title={open.title} onClose={() => setOpen(null)}>
           <div className="flex items-center gap-2 text-xs text-muted">
-            <StatusChip status={open.status} /> {monthName(open.month)}
+            <StatusChip status={open.status} /> {realMonth(open) && monthName(open.month)}
           </div>
           <p className="mt-3 text-sm">{open.what}</p>
           {open.evidence.map((e) => (

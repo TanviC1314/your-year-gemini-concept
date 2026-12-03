@@ -1,65 +1,40 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { Plus, RefreshCw } from 'lucide-react'
-import { useState } from 'react'
-import { Bar, GoalCard, NewGoal } from '../../components/Roadmap'
-import { Button } from '../../components/ui'
-import { progressOf, regenerate } from '../../lib/plan'
+import { MessageCircle } from 'lucide-react'
 import { PLAN_YEAR } from '../../lib/util'
 import { useStore } from '../../state/store'
-import { PLAN_CATEGORIES, type PlanCategory } from '../../types'
-import { Chip, Heading, Rise, type SlideProps } from '../parts'
+import { Heading, Rise, type SlideProps } from '../parts'
 
-export function NextChapter({ dark }: SlideProps) {
-  const { profile, state, update } = useStore()
-  const [filter, setFilter] = useState<PlanCategory | 'All'>('Career')
-  const [adding, setAdding] = useState(false)
-  const overall = progressOf(state.plan)
-  const shown = state.plan.filter((g) => filter === 'All' || g.category === filter)
+/** A view-only glance ahead. Anything more happens in the chat. */
+export function NextChapter({ discuss }: SlideProps) {
+  const { state } = useStore()
 
   return (
     <div>
-      <Heading kicker={`Your ${PLAN_YEAR} roadmap`} title="Your Next Chapter">
-        Suggestions drawn from this year, in months, weeks and days. Nothing is done until you tick it.
+      <Heading kicker={`${PLAN_YEAR} highlights`} title="Your Next Chapter">
+        Directions suggested from your year. Tap one to talk it through in chat.
       </Heading>
 
-      <Rise className="rounded-3xl bg-white p-4 shadow-lg">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm">
-            <span className="text-3xl font-medium">{overall.percent}%</span> · {overall.done} of {overall.total} activities done
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button small onClick={() => update((s) => ({ plan: s.plan.map((g) => (g.own ? g : regenerate(g, profile.plans))) }))}>
-              <RefreshCw size={14} /> Regenerate all
-            </Button>
-            <Button small variant="primary" onClick={() => setAdding(true)}>
-              <Plus size={14} /> Add goal
-            </Button>
-          </div>
-        </div>
-        <Bar percent={overall.percent} label="Overall progress" />
-        <p className="mt-2 text-xs text-muted">Regenerating keeps what you ticked or wrote. Suggestions are prewritten for this prototype.</p>
-      </Rise>
-
-      <div className="my-4 flex flex-wrap justify-center gap-2">
-        {([...PLAN_CATEGORIES, 'All'] as const).map((category) => (
-          <Chip key={category} dark={dark} pressed={filter === category} onClick={() => setFilter(category)}>
-            {category}
-          </Chip>
+      <ol className="mx-auto max-w-xl border-l-2 border-ink/20">
+        {state.plan.map((goal, i) => (
+          <li key={goal.id} className="relative pl-6">
+            <span aria-hidden className="gradient-fill absolute top-1/2 -left-[7px] size-3 -translate-y-1/2 rounded-full" />
+            <Rise order={i * 2}>
+              <button type="button" onClick={() => discuss(`Tell me more about: ${goal.title}`)} className="group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left hover:bg-white/70">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold tracking-wide uppercase opacity-60">{goal.category}</span>
+                  <span className="block text-lg leading-snug font-medium">{goal.title}</span>
+                </span>
+                <MessageCircle size={18} className="shrink-0 opacity-50 group-hover:opacity-100" />
+              </button>
+            </Rise>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <div className={shown.length > 1 ? 'grid items-start gap-3 lg:grid-cols-2' : 'mx-auto max-w-2xl space-y-3'}>
-        <AnimatePresence initial={false} mode="popLayout">
-          {shown.map((goal) => (
-            <motion.div key={goal.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="min-w-0">
-              <GoalCard goal={goal} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
+      <div className="mt-6 text-center">
+        <button type="button" onClick={() => discuss(`Let’s discuss my ${PLAN_YEAR} roadmap`)} className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-white hover:bg-ink/90">
+          <MessageCircle size={17} /> Discuss in chat
+        </button>
       </div>
-      {shown.length === 0 && <p className="rounded-3xl bg-white p-5 text-center text-sm text-muted">No goals here. Add one when you are ready.</p>}
-
-      {adding && <NewGoal onClose={() => setAdding(false)} />}
     </div>
   )
 }

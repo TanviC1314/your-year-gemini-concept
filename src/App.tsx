@@ -52,6 +52,11 @@ export default function App() {
     }))
   }
 
+  const discuss = (question: string) => {
+    closeStory()
+    ask(question)
+  }
+
   const questions = state.chat.filter((m) => m.role === 'user').slice(-5).reverse()
   const row = 'flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-left text-sm'
 
@@ -143,7 +148,7 @@ export default function App() {
         </div>
       </div>
 
-      <AnimatePresence>{storyOpen && <Story key={profile.id} onClose={closeStory} />}</AnimatePresence>
+      <AnimatePresence>{storyOpen && <Story key={profile.id} onClose={closeStory} onDiscuss={discuss} />}</AnimatePresence>
 
       {settings && <PrivacyDialog onClose={() => setSettings(false)} />}
     </>

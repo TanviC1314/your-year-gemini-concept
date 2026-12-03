@@ -1,8 +1,10 @@
 import type { Achievement, Profile } from '../types'
 
 /**
- * Built only from details the person provided. No months, counts, completed
- * tasks or conversations are filled in beyond what those details say.
+ * Built only from details the person provided. No counts, completed tasks or
+ * conversations are filled in beyond what those details say. The months are
+ * placeholders for the month chart, flagged `sampleMonth`: they show nowhere
+ * else, including shared recaps.
  */
 const detail = (text: string) => [{ kind: 'detail' as const, text }]
 
@@ -12,7 +14,8 @@ const achievements: Achievement[] = [
     title: 'Completed your MSc with First Class Honours',
     what: 'You completed an MSc in Computer Science (Data Analytics) at University of Galway in 2026, with First Class Honours (1:1).',
     why: 'A finished postgraduate degree with the highest classification is a result you can point to for years.',
-    month: null,
+    month: 9,
+    sampleMonth: true,
     category: 'Academic',
     status: 'completed',
     evidence: detail('Completed MSc Computer Science (Data Analytics) at University of Galway in 2026 with First Class Honours (1:1).'),
@@ -22,7 +25,8 @@ const achievements: Achievement[] = [
     title: 'Built a new chapter in Ireland',
     what: 'You moved from Mumbai to Ireland for postgraduate study.',
     why: 'Starting a degree in a new country asks for planning, independence and nerve, all before the coursework begins.',
-    month: null,
+    month: 1,
+    sampleMonth: true,
     category: 'Personal',
     status: 'completed',
     evidence: detail('Moved from Mumbai to Ireland for postgraduate studies.'),
@@ -32,7 +36,8 @@ const achievements: Achievement[] = [
     title: 'Built across the whole stack',
     what: 'You built projects using React, Python, FastAPI, SQL, PostgreSQL and APIs.',
     why: 'Easy to read as a list of tools. It means you have built with the interface, the server and the database.',
-    month: null,
+    month: 3,
+    sampleMonth: true,
     category: 'Project',
     status: 'completed',
     overlooked: true,
@@ -43,7 +48,8 @@ const achievements: Achievement[] = [
     title: 'Worked on full-stack and backend projects',
     what: 'You worked on full-stack and backend development projects.',
     why: 'Project work shows how you apply what you study, which is what engineering teams ask about.',
-    month: null,
+    month: 6,
+    sampleMonth: true,
     category: 'Project',
     status: 'completed',
     evidence: detail('Worked on full-stack and backend development projects.'),
@@ -53,7 +59,8 @@ const achievements: Achievement[] = [
     title: 'Kept study, projects and work moving together',
     what: 'You balanced postgraduate studies, technical projects and part-time work.',
     why: 'This rarely gets written down as an achievement, yet it takes steady effort and honest prioritising.',
-    month: null,
+    month: 4,
+    sampleMonth: true,
     category: 'Personal',
     status: 'completed',
     overlooked: true,
@@ -64,7 +71,8 @@ const achievements: Achievement[] = [
     title: 'Exploring graduate software engineering roles',
     what: 'You have been exploring graduate software engineering opportunities.',
     why: 'The search is still open. It counts as effort in motion, not as an achievement yet.',
-    month: null,
+    month: 10,
+    sampleMonth: true,
     category: 'Career',
     status: 'ongoing',
     evidence: detail('Explored graduate software engineering opportunities.'),
@@ -74,7 +82,8 @@ const achievements: Achievement[] = [
     title: 'Continuing to develop technical skills',
     what: 'You have continued developing your technical skills.',
     why: 'Ongoing learning feeds the next chapter, whatever role it leads to.',
-    month: null,
+    month: 11,
+    sampleMonth: true,
     category: 'Skills',
     status: 'ongoing',
     evidence: detail('Continued developing technical skills.'),
@@ -85,7 +94,7 @@ export const personalProfile: Profile = {
   id: 'personal',
   name: 'Tanvi',
   switcherLabel: 'Tanvi · provided details',
-  notice: 'Built from background details Tanvi provided. Roadmap items are suggestions, not things already done.',
+  notice: 'Built from background details Tanvi provided. The timeline and roadmap are illustrative.',
   achievements,
   skills: [
     { name: 'Data analytics', note: 'Your MSc specialisation' },
@@ -101,29 +110,6 @@ export const personalProfile: Profile = {
     { label: 'Learning by building', note: 'Full-stack and backend projects' },
     { label: 'Many things at once', note: 'Study, projects and part-time work' },
     { label: 'What comes next', note: 'Graduate software engineering' },
-  ],
-  goals: [
-    {
-      id: 'g-study',
-      earlier: 'Study for a postgraduate degree in Ireland',
-      later: 'MSc completed with First Class Honours',
-      reached: true,
-      achievementId: 'msc',
-    },
-    {
-      id: 'g-build',
-      earlier: 'Build practical software skills',
-      later: 'Projects built with React, Python, FastAPI and PostgreSQL',
-      reached: true,
-      achievementId: 'stack',
-    },
-    {
-      id: 'g-role',
-      earlier: 'Start out in software engineering',
-      later: 'Still exploring graduate opportunities',
-      reached: false,
-      achievementId: 'search',
-    },
   ],
   challenges: [
     {

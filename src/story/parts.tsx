@@ -8,6 +8,8 @@ export interface SlideProps {
   dark: boolean
   next: () => void
   restart: () => void
+  /** Leaves the story and asks this in the chat. */
+  discuss: (question: string) => void
 }
 
 /** A headline whose words rise into place one after another. */

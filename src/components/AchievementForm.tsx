@@ -37,6 +37,7 @@ export function AchievementForm({ item, onClose }: { item: Achievement | null; o
       category,
       status,
       month: month ? Number(month) : null,
+      sampleMonth: item?.sampleMonth && Number(month) === item.month,
       sensitive,
       edited: Boolean(item),
       evidence: [...(item?.evidence.filter((e) => e.kind !== 'user') ?? []), note],

@@ -102,6 +102,59 @@
   will-change: transform;
 }
 
+/* A band of light that crosses a tile once in a while. */
+@utility sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.22) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: sheen 6s ease-in-out infinite;
+}
+
+/* An endless sideways stream that fades at both edges and pauses under the pointer. */
+@utility marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+@utility marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+dialog[open] {
+  animation: pop 0.28s ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
 @keyframes slide-gradient {
   to {
     background-position: 100% 0;
@@ -119,7 +172,22 @@
 
 @media (prefers-reduced-motion: reduce) {
   .story-card,
-  .blob {
+  .blob,
+  .sheen,
+  .marquee-track,
+  dialog[open] {
     animation: none;
+  }
+  .marquee-track {
+    width: auto;
+    justify-content: center;
+  }
+  .marquee-track > ul {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .marquee-track > ul[aria-hidden='true'] {
+    display: none;
   }
 }

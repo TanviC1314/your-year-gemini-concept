@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState, type ComponentType, type Touc
 import { Sparkle } from '../components/ui'
 import { cx } from '../lib/util'
 import type { SlideProps } from './parts'
-import { Forgotten } from './slides/Forgotten'
 import { FarCome } from './slides/FarCome'
 import { Glance } from './slides/Glance'
 import { Moments } from './slides/Moments'
@@ -23,8 +22,7 @@ interface Slide {
 const SLIDES: Slide[] = [
   { title: 'Your Year, Your Story', Body: Opening, dark: true, background: '#0b1026', blobs: ['#4285f4', '#9b72cb', '#d96570'] },
   { title: 'Your Year at a Glance', Body: Glance, dark: false, background: '#e8f0fe', blobs: ['#a8c7fa', '#d7c4f2', '#f6c1c7'] },
-  { title: 'Achievements You Might Have Forgotten', Body: Forgotten, dark: true, background: '#2a1650', blobs: ['#9b72cb', '#d96570', '#4285f4'] },
-  { title: 'Look How Far You’ve Come', Body: FarCome, dark: true, background: '#0a2a66', blobs: ['#4285f4', '#2fa7b8', '#9b72cb'] },
+  { title: 'Look How Far You’ve Come', Body: FarCome, dark: true, background: '#2a1650', blobs: ['#9b72cb', '#d96570', '#4285f4'] },
   { title: 'Moments That Mattered', Body: Moments, dark: false, background: '#fdecef', blobs: ['#f6b6bd', '#fcd9a8', '#d7c4f2'] },
   { title: 'Your Next Chapter', Body: NextChapter, dark: false, background: '#eef6f4', blobs: ['#a8c7fa', '#b5e3d0', '#d7c4f2'] },
   { title: 'Your Year, Ready to Share', Body: ReadyToShare, dark: true, background: '#170f30', blobs: ['#d96570', '#9b72cb', '#4285f4'] },
@@ -50,7 +48,7 @@ function canScroll(from: Element | null, down: boolean) {
 const dialogOpen = () => Boolean(document.querySelector('dialog[open]'))
 const isField = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest('input, textarea, select'))
 
-export function Story({ onClose }: { onClose: () => void }) {
+export function Story({ onClose, onDiscuss }: { onClose: () => void; onDiscuss: (question: string) => void }) {
   const [[index, direction], setPage] = useState<[number, number]>([0, 1])
   const root = useRef<HTMLDivElement>(null)
   const wheel = useRef({ last: 0, total: 0, scrolled: false, used: false })
@@ -221,7 +219,7 @@ export function Story({ onClose }: { onClose: () => void }) {
           >
             <div className="flex min-h-full flex-col px-4 py-5 sm:px-8">
               <div className="m-auto w-full max-w-5xl">
-                <Body dark={slide.dark} next={() => goTo(index + 1)} restart={() => goTo(0)} />
+                <Body dark={slide.dark} next={() => goTo(index + 1)} restart={() => goTo(0)} discuss={onDiscuss} />
               </div>
             </div>
           </motion.section>

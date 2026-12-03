@@ -8,6 +8,9 @@ export const MONTHS = [
 export const monthName = (month: number | null | undefined) => (month ? MONTHS[month - 1] : 'Month not given')
 export const monthShort = (month: number | null | undefined) => (month ? MONTHS[month - 1].slice(0, 3) : '—')
 
+/** The month the person gave. Placeholder months only feed the month chart. */
+export const realMonth = (item: { month: number | null; sampleMonth?: boolean }) => (item.sampleMonth ? null : item.month)
+
 export const uid = () => Math.random().toString(36).slice(2, 10)
 
 export const REVIEW_YEAR = 2026

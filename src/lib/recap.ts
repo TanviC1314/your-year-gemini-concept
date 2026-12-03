@@ -22,7 +22,7 @@ export const recapText = (recap: Recap) =>
     ...recap.achievements.map((a) => `✦ ${a.title}`),
     recap.skills.length ? `Skills: ${recap.skills.join(', ')}` : '',
     recap.themes.length ? `Themes: ${recap.themes.join(', ')}` : '',
-    recap.illustrative ? '(Illustrative sample data)' : '',
+    recap.illustrative ? '(Illustrative data)' : '',
   ]
     .filter(Boolean)
     .join('\n')
@@ -106,7 +106,7 @@ export function drawRecap(canvas: HTMLCanvasElement, recap: Recap) {
     block(recap.themes.join('  ·  '), y + 46, 32, '#1f1f1f', 2)
   }
 
-  text(recap.illustrative ? 'Illustrative sample data · Concept prototype' : 'Concept prototype · not a Google product', MARGIN, RECAP_H - 64, 24, '#5f6368')
+  text(recap.illustrative ? 'Illustrative data · Concept prototype' : 'Concept prototype · not a Google product', MARGIN, RECAP_H - 64, 24, '#5f6368')
 }
 
 /** The most achievements that fit on the card. */

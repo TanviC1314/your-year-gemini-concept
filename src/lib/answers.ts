@@ -1,5 +1,5 @@
 import type { Achievement, Challenge, PlanGoal, Skill } from '../types'
-import { monthName, PLAN_YEAR } from './util'
+import { monthName, PLAN_YEAR, realMonth } from './util'
 
 export const SUGGESTED_QUESTIONS = [
   'What am I most proud of?',
@@ -17,7 +17,7 @@ export interface AnswerContext {
 }
 
 const lines = (items: Achievement[]) =>
-  items.map((a) => `• ${a.title}${a.month ? ` (${monthName(a.month)})` : ''}`).join('\n')
+  items.map((a) => `• ${a.title}${realMonth(a) ? ` (${monthName(a.month)})` : ''}`).join('\n')
 
 /**
  * Simulated replies, assembled from the prototype's data with fixed wording.
@@ -28,6 +28,16 @@ export function answer(question: string, ctx: AnswerContext): { text: string; re
   const done = ctx.visible.filter((a) => a.status === 'completed')
   const open = ctx.visible.filter((a) => a.status !== 'completed')
   const withRefs = (text: string, items: Achievement[]) => ({ text, refs: items.map((a) => a.id) })
+
+  // A roadmap direction picked on the story: lay out its outline.
+  const goal = ctx.plan.find((g) => q.includes(g.title.toLowerCase()))
+  if (goal) {
+    const months = goal.milestones.map((m) => `• ${monthName(m.month)}: ${m.text}`).join('\n')
+    const week = goal.weekly.map((t) => `• ${t.text}`).join('\n')
+    return {
+      text: `“${goal.title}” is a suggestion, not something you’ve done. ${goal.basis}\n\nA possible outline:\n${months}\n\nA typical week:\n${week}\n\nThis demo’s replies are prewritten, so it can’t reshape the plan around your answers yet.`,
+    }
+  }
 
   if (!ctx.visible.length) {
     return { text: 'I have nothing to draw on with the current settings. Turn a data source back on, or add an achievement.' }
@@ -41,7 +51,7 @@ export function answer(question: string, ctx: AnswerContext): { text: string; re
 
   if (/overlook|forg[eo]t|miss|small win/.test(q)) {
     const small = done.filter((a) => a.overlooked)
-    if (!small.length) return { text: 'Nothing is marked as easy to miss. You can add something I missed under Recognise.' }
+    if (!small.length) return { text: 'Nothing is marked as easy to miss. You can add something I missed in Your Year in Review.' }
     return withRefs(`These are easy to pass over:\n\n${lines(small)}\n\n${small[0].why}`, small)
   }
 
@@ -57,15 +67,15 @@ export function answer(question: string, ctx: AnswerContext): { text: string; re
     if (!ctx.challenges.length) return { text: 'No challenges are listed, and I’d rather not guess at what was hard for you.' }
     const refs = ctx.visible.filter((a) => ctx.challenges.some((c) => c.achievementId === a.id))
     return withRefs(
-      `Going by your data:\n\n${ctx.challenges.map((c) => `• ${c.challenge}. ${c.progress}`).join('\n')}\n\nCorrect me under Grow if any of these felt different.`,
+      `Going by your data:\n\n${ctx.challenges.map((c) => `• ${c.challenge}. ${c.progress}`).join('\n')}`,
       refs,
     )
   }
 
   if (/focus|next|plan|goal|roadmap|should/.test(q) || q.includes(String(PLAN_YEAR))) {
-    if (!ctx.plan.length) return { text: 'Your roadmap is empty. Add a goal under Plan and I can help you order it.' }
+    if (!ctx.plan.length) return { text: 'There is no roadmap to draw on yet.' }
     const first = ctx.plan.slice(0, 3).map((g) => {
-      const step = [...g.weekly, ...g.daily, ...g.milestones].find((t) => !t.done)
+      const step = g.weekly[0] ?? g.milestones[0]
       return `• ${g.title}${step ? `\n  Next step: ${step.text}` : ''}`
     })
     return withRefs(

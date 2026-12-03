@@ -150,7 +150,7 @@ export function StatusChip({ status }: { status: Status }) {
 
 export const evidenceLabel: Record<EvidenceKind, string> = {
   detail: 'Detail you provided',
-  sample: 'Sample conversation · illustrative',
+  sample: 'Illustrative conversation',
   user: 'Added or corrected by you',
 }
 

@@ -1,85 +1,96 @@
-import { Check, CircleDashed, X } from 'lucide-react'
-import { Editable } from '../../components/Editable'
-import { IconButton } from '../../components/ui'
+import { motion } from 'framer-motion'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { AchievementDetail, AchievementTile } from '../../components/AchievementCard'
+import { AchievementForm } from '../../components/AchievementForm'
 import { cx } from '../../lib/util'
 import { useStore } from '../../state/store'
-import type { Challenge, Goal } from '../../types'
-import { Heading, Rise } from '../parts'
+import type { Achievement } from '../../types'
+import { Heading, UndoBar } from '../parts'
 
+/** Skill names drifting past; the second copy only makes the loop seamless. */
+function SkillStream({ names }: { names: string[] }) {
+  return (
+    <motion.div className="marquee mt-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 0.8 }}>
+      <div className="marquee-track">
+        {[false, true].map((copy) => (
+          <ul key={String(copy)} aria-label={copy ? undefined : 'Skills you used'} aria-hidden={copy} className="flex shrink-0 items-center">
+            {names.map((name) => (
+              <li key={name} className="flex items-center gap-5 pr-5 text-2xl font-medium whitespace-nowrap sm:text-3xl">
+                {name}
+                <span aria-hidden className="text-base text-[#f6c1c7]">✦</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </motion.div>
+  )
+}
+
+/** Forgotten wins and skills on one slide, each said once. */
 export function FarCome() {
-  const { profile, state, visible, skills, update } = useStore()
-  const sourced = (id?: string) => !id || visible.some((a) => a.id === id)
-  const goals = state.goals.filter((g) => sourced(g.achievementId))
-  const challenges = state.challenges.filter((c) => sourced(c.achievementId))
+  const { visible, completed, skills, removeAchievement } = useStore()
+  const [openId, setOpenId] = useState<string | null>(null)
+  /** `undefined` closed, `null` adding, otherwise editing. */
+  const [editing, setEditing] = useState<Achievement | null | undefined>(undefined)
 
-  const goal = (id: string, change: Partial<Goal>) => update((s) => ({ goals: s.goals.map((g) => (g.id === id ? { ...g, ...change } : g)) }))
-  const challenge = (id: string, change: Partial<Challenge>) =>
-    update((s) => ({ challenges: s.challenges.map((c) => (c.id === id ? { ...c, ...change } : c)) }))
+  // The easiest ones to forget come first, and get the larger tiles.
+  const wins = [...completed].sort((a, b) => Number(b.overlooked ?? false) - Number(a.overlooked ?? false))
+  const inMotion = visible.filter((a) => a.status !== 'completed')
+  const open = visible.find((a) => a.id === openId)
 
   return (
     <div>
-      <Heading title="Look How Far You’ve Come">
-        {profile.id === 'personal' ? 'Goals and challenges are read from your details. Correct or remove any that are wrong.' : 'Taken from Sam’s illustrative conversations.'}
+      <Heading kicker="Including the wins you might have forgotten" title="Look How Far You’ve Come">
+        Select any win to see why it matters.
       </Heading>
 
-      <ul className="flex flex-wrap justify-center gap-2" aria-label="Skills">
-        {skills.map((skill, i) => (
-          <li key={skill.name}>
-            <Rise order={i} className="rounded-2xl bg-white/15 px-4 py-2 text-center backdrop-blur">
-              <p className="font-medium">{skill.name}</p>
-              <p className="text-xs opacity-75">{skill.note}</p>
-            </Rise>
+      <UndoBar />
+
+      <ul className="flex flex-wrap justify-center gap-3">
+        {wins.map((item, i) => (
+          <li key={item.id} className={cx('w-full', i < 2 ? 'sm:w-[calc(50%-0.375rem)]' : 'sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)]')}>
+            <AchievementTile item={item} order={i} large={i < 2} onOpen={() => setOpenId(item.id)} />
           </li>
         ))}
       </ul>
+      {wins.length === 0 && <p className="text-center text-sm opacity-75">Nothing here yet.</p>}
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <section>
-          <h3 className="mb-3 text-sm font-semibold tracking-wide uppercase opacity-70">Earlier goals, later progress</h3>
-          <div className="space-y-3">
-            {goals.map((item, i) => (
-              <Rise key={item.id} order={3 + i} className="rounded-3xl bg-white p-4 text-ink shadow-lg">
-                <p className="text-xs text-muted">Earlier goal</p>
-                <p className="text-sm"><Editable value={item.earlier} label="goal" onSave={(earlier) => goal(item.id, { earlier })} /></p>
-                <p className="mt-2 text-xs text-muted">Where it stands</p>
-                <p className="text-base font-medium"><Editable value={item.later} label="progress" onSave={(later) => goal(item.id, { later })} /></p>
-                <div className="mt-2 flex items-center justify-between">
-                  <button
-                    type="button"
-                    aria-pressed={item.reached}
-                    onClick={() => goal(item.id, { reached: !item.reached })}
-                    className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium', item.reached ? 'bg-green-wash text-green' : 'bg-amber-wash text-amber')}
-                  >
-                    {item.reached ? <Check size={13} /> : <CircleDashed size={13} />}
-                    {item.reached ? 'Reached' : 'In progress'}
-                  </button>
-                  <IconButton label="Remove this goal" onClick={() => update((s) => ({ goals: s.goals.filter((g) => g.id !== item.id) }))}>
-                    <X size={15} />
-                  </IconButton>
-                </div>
-              </Rise>
-            ))}
-            {goals.length === 0 && <p className="text-sm opacity-75">No goals listed.</p>}
-          </div>
-        </section>
+      {skills.length > 0 && <SkillStream names={skills.map((s) => s.name)} />}
 
-        <section>
-          <h3 className="mb-3 text-sm font-semibold tracking-wide uppercase opacity-70">Challenges, then progress</h3>
-          <div className="space-y-3">
-            {challenges.map((item, i) => (
-              <Rise key={item.id} order={6 + i} className="rounded-3xl bg-white p-4 text-ink shadow-lg">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm text-muted">{item.challenge}</p>
-                  <IconButton label="Remove this challenge" className="-mt-2 -mr-2" onClick={() => update((s) => ({ challenges: s.challenges.filter((c) => c.id !== item.id) }))}>
-                    <X size={15} />
-                  </IconButton>
-                </div>
-                <p className="mt-1 text-lg leading-snug"><Editable value={item.progress} label="progress" onSave={(progress) => challenge(item.id, { progress })} /></p>
-              </Rise>
-            ))}
-            {challenges.length === 0 && <p className="text-sm opacity-75">No challenges listed.</p>}
-          </div>
-        </section>
+      <motion.div className="mt-3 flex flex-wrap items-center justify-center gap-2" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}>
+        {inMotion.length > 0 && <span className="mr-1 text-xs font-semibold tracking-[0.16em] uppercase opacity-70">In progress</span>}
+        {inMotion.map((item) => (
+          <button key={item.id} type="button" onClick={() => setOpenId(item.id)} className="flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-2 text-sm hover:bg-white/22">
+            <span aria-hidden className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-[#fbbf6b] opacity-70 motion-reduce:animate-none" />
+              <span className="relative size-2 rounded-full bg-[#fbbf6b]" />
+            </span>
+            {item.title}
+          </button>
+        ))}
+        <button type="button" onClick={() => setEditing(null)} className="flex items-center gap-1.5 rounded-full border border-white/50 px-3.5 py-2 text-sm hover:bg-white/15">
+          <Plus size={14} /> Add what Gemini missed
+        </button>
+      </motion.div>
+
+      <div className="text-ink">
+        {open && (
+          <AchievementDetail
+            item={open}
+            onClose={() => setOpenId(null)}
+            onEdit={() => {
+              setOpenId(null)
+              setEditing(open)
+            }}
+            onRemove={() => {
+              setOpenId(null)
+              removeAchievement(open.id)
+            }}
+          />
+        )}
+        {editing !== undefined && <AchievementForm item={editing} onClose={() => setEditing(undefined)} />}
       </div>
     </div>
   )
