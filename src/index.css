@@ -86,3 +86,40 @@
   padding: 0.55rem 0.8rem;
   font-size: 0.9rem;
 }
+
+/* The entry card on the home screen and the drifting backdrop of the story. */
+@utility story-card {
+  background: linear-gradient(120deg, #1a3a8f, #4285f4 30%, #9b72cb 65%, #d96570, #1a3a8f);
+  background-size: 300% 100%;
+  animation: slide-gradient 12s ease-in-out infinite alternate;
+}
+
+@utility blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  animation: drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes slide-gradient {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes drift {
+  50% {
+    transform: translate3d(8vw, -6vh, 0) scale(1.2);
+  }
+  100% {
+    transform: translate3d(-7vw, 7vh, 0) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-card,
+  .blob {
+    animation: none;
+  }
+}

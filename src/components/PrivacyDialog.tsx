@@ -1,10 +1,10 @@
 import { RotateCcw, Undo2 } from 'lucide-react'
 import { useState } from 'react'
-import { useStore } from '../state/store'
+import { PROFILES, useStore } from '../state/store'
 import { Button, Modal } from './ui'
 
 export function PrivacyDialog({ onClose }: { onClose: () => void }) {
-  const { profile, state, removedItems, update, restoreAchievement, reset } = useStore()
+  const { profile, state, removedItems, update, restoreAchievement, reset, switchProfile } = useStore()
   const [confirming, setConfirming] = useState(false)
   const sources = [
     { key: 'details' as const, title: 'Personal context', note: 'Background details given about you' },
@@ -12,7 +12,15 @@ export function PrivacyDialog({ onClose }: { onClose: () => void }) {
   ]
 
   return (
-    <Modal title="Privacy and data" onClose={onClose}>
+    <Modal title="Settings and data" onClose={onClose}>
+      <label className="mb-4 block text-sm font-semibold">
+        Demo profile
+        <select className="field mt-1 font-normal" value={profile.id} onChange={(e) => switchProfile(e.target.value)}>
+          {PROFILES.map((p) => (
+            <option key={p.id} value={p.id}>{p.switcherLabel}</option>
+          ))}
+        </select>
+      </label>
       <p className="rounded-2xl bg-panel p-3.5 text-sm">
         {profile.notice} This is a concept prototype: it is not connected to Gemini or a Google account, and your edits stay
         in this browser.

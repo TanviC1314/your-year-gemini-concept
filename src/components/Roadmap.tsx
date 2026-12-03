@@ -1,11 +1,11 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Clock, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Clock, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Button, IconButton, Modal, SectionTitle } from '../components/ui'
+import { Button, IconButton, Modal } from './ui'
 import { CADENCES, newTask, progressOf, regenerate } from '../lib/plan'
-import { cx, monthName, PLAN_YEAR, uid } from '../lib/util'
+import { cx, monthName, uid } from '../lib/util'
 import { useStore } from '../state/store'
-import { PLAN_CATEGORIES, type Cadence, type PlanCategory, type PlanGoal, type Task, type View } from '../types'
+import { PLAN_CATEGORIES, type Cadence, type PlanCategory, type PlanGoal, type Task } from '../types'
 
 const postponedLabel: Record<Cadence, string> = {
   milestones: 'Moved a month',
@@ -13,7 +13,7 @@ const postponedLabel: Record<Cadence, string> = {
   daily: 'Moved to tomorrow',
 }
 
-function Bar({ percent, label }: { percent: number; label: string }) {
+export function Bar({ percent, label }: { percent: number; label: string }) {
   return (
     <div role="progressbar" aria-label={label} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-panel-2">
       <motion.div className="gradient-fill h-full rounded-full" animate={{ width: `${percent}%` }} />
@@ -23,11 +23,13 @@ function Bar({ percent, label }: { percent: number; label: string }) {
 
 function TaskRow({
   task,
+  order,
   cadence,
   onChange,
   onRemove,
 }: {
   task: Task
+  order: number
   cadence: Cadence
   onChange: (task: Task) => void
   onRemove: () => void
@@ -53,7 +55,12 @@ function TaskRow({
   }
 
   return (
-    <li className="flex items-start gap-2.5 py-1.5">
+    <motion.li
+      className="flex items-start gap-2.5 py-1.5"
+      initial={{ opacity: 0, x: -12 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: 0.15 + order * 0.08 }}
+    >
       <input
         type="checkbox"
         className="mt-1 size-4 shrink-0"
@@ -91,7 +98,7 @@ function TaskRow({
           <X size={14} />
         </IconButton>
       </div>
-    </li>
+    </motion.li>
   )
 }
 
@@ -123,7 +130,7 @@ function AddTask({ cadence, onAdd }: { cadence: Cadence; onAdd: (task: Task) => 
   )
 }
 
-function GoalCard({ goal }: { goal: PlanGoal }) {
+export function GoalCard({ goal }: { goal: PlanGoal }) {
   const { profile, update } = useStore()
   const [cadence, setCadence] = useState<Cadence>('milestones')
   const [draft, setDraft] = useState<string | null>(null)
@@ -134,7 +141,7 @@ function GoalCard({ goal }: { goal: PlanGoal }) {
   const tasks = cadence === 'milestones' ? [...goal.milestones].sort((a, b) => (a.month ?? 0) - (b.month ?? 0)) : goal[cadence]
 
   return (
-    <article className="rounded-3xl border border-line p-5">
+    <article className="rounded-3xl bg-white p-5 text-ink shadow-lg">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="gradient-text w-fit text-xs font-semibold tracking-wide uppercase">{goal.category} · suggestion</p>
@@ -188,9 +195,10 @@ function GoalCard({ goal }: { goal: PlanGoal }) {
       </div>
 
       <ul className="mt-2">
-        {tasks.map((task) => (
+        {tasks.map((task, order) => (
           <TaskRow
-            key={task.id}
+            key={`${cadence}-${task.id}`}
+            order={order}
             task={task}
             cadence={cadence}
             onChange={(next) => setList(goal[cadence].map((t) => (t.id === next.id ? next : t)))}
@@ -204,7 +212,7 @@ function GoalCard({ goal }: { goal: PlanGoal }) {
   )
 }
 
-function NewGoal({ onClose }: { onClose: () => void }) {
+export function NewGoal({ onClose }: { onClose: () => void }) {
   const { update } = useStore()
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<PlanCategory>('Personal')
@@ -236,69 +244,3 @@ function NewGoal({ onClose }: { onClose: () => void }) {
   )
 }
 
-export function Plan({ go }: { go: (view: View) => void }) {
-  const { profile, state, update } = useStore()
-  const [filter, setFilter] = useState<PlanCategory | 'All'>('All')
-  const [adding, setAdding] = useState(false)
-  const overall = progressOf(state.plan)
-  const shown = state.plan.filter((g) => filter === 'All' || g.category === filter)
-
-  return (
-    <div className="space-y-6">
-      <SectionTitle eyebrow="Plan" title={`Your ${PLAN_YEAR} roadmap`}>
-        Suggestions drawn from this year, broken into months, weeks and days. Nothing here is marked done until you tick it.
-      </SectionTitle>
-
-      <div className="gradient-wash rounded-3xl p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm">
-            <span className="text-2xl font-medium">{overall.percent}%</span> · {overall.done} of {overall.total} activities done
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button small onClick={() => update((s) => ({ plan: s.plan.map((g) => (g.own ? g : regenerate(g, profile.plans))) }))}>
-              <RefreshCw size={14} /> Regenerate suggestions
-            </Button>
-            <Button small variant="primary" onClick={() => setAdding(true)}>
-              <Plus size={14} /> Add goal
-            </Button>
-          </div>
-        </div>
-        <Bar percent={overall.percent} label="Overall progress" />
-        <p className="mt-2 text-xs text-muted">Regenerating keeps what you ticked or wrote. Suggestions are prewritten for this prototype.</p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {(['All', ...PLAN_CATEGORIES] as const).map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={filter === c}
-            onClick={() => setFilter(c)}
-            className={cx('rounded-full border px-3.5 py-1.5 text-sm', filter === c ? 'border-transparent bg-blue-wash' : 'border-line hover:bg-panel')}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <AnimatePresence initial={false}>
-          {shown.map((goal) => (
-            <motion.div key={goal.id} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="min-w-0">
-              <GoalCard goal={goal} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-        {shown.length === 0 && <p className="rounded-3xl bg-panel p-5 text-sm text-muted">No goals here. Add one when you are ready.</p>}
-      </div>
-
-      <div className="flex justify-center">
-        <Button variant="primary" onClick={() => go('finish')}>
-          Finish my reflection <ArrowRight size={16} />
-        </Button>
-      </div>
-
-      {adding && <NewGoal onClose={() => setAdding(false)} />}
-    </div>
-  )
-}

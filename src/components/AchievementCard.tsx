@@ -16,7 +16,7 @@ export function AchievementCard({ item, onEdit, onRemove }: Props) {
   const panel = useId()
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-line bg-white transition-shadow hover:shadow-md">
+    <article className="overflow-hidden rounded-3xl bg-white text-ink shadow-lg">
       <button
         type="button"
         aria-expanded={open}
@@ -32,7 +32,7 @@ export function AchievementCard({ item, onEdit, onRemove }: Props) {
             <span>{monthName(item.month)}</span>
             {item.overlooked && <span className="gradient-text font-semibold">Easy to miss</span>}
           </span>
-          <span className="block text-lg leading-snug">{item.title}</span>
+          <span className="block text-lg leading-snug font-medium">{item.title}</span>
           <span className="mt-1.5 block text-sm text-ink-soft">{item.what}</span>
         </span>
         <ChevronDown size={18} className={cx('mt-1 shrink-0 text-muted transition-transform', open && 'rotate-180')} />

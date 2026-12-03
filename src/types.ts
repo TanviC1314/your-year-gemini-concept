@@ -118,5 +118,3 @@ export interface ChatMessage {
   /** Achievements the answer is based on. */
   refs?: string[]
 }
-
-export type View = 'reflect' | 'recognise' | 'grow' | 'plan' | 'ask' | 'share' | 'finish'

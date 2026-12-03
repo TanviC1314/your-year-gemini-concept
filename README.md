@@ -2,8 +2,9 @@
 
 ## ▶ [Open the live demo](https://tanvic1314.github.io/your-year-gemini-concept/)
 
-A concept prototype of a year-end reflection feature in a Gemini-style interface:
-**Reflect → Recognise → Grow → Plan**, plus a chat about the year and a shareable recap.
+A concept prototype of one feature inside a Gemini-style interface: **Your Year in Review**.
+It opens as a full-screen story in seven slides, from the opening to a roadmap for next year and a
+shareable recap. Move with scroll, trackpad, swipe, arrow keys or the Previous and Next buttons.
 
 It is an independent concept, **not a Google product**, and is not connected to Gemini or any
 Google account. Chat replies and roadmap suggestions are prewritten or assembled from the
@@ -29,5 +30,6 @@ or chat text. Edits stay in the browser's local storage (Privacy and data → Re
 
 ## Layout
 
-`src/views` one file per screen · `src/state/store.tsx` state and data controls ·
-`src/lib` roadmap, simulated answers and recap drawing.
+`src/App.tsx` Gemini home with the single feature entry · `src/story` the story and its slides ·
+`src/components` cards, roadmap and chat · `src/state/store.tsx` state and data controls ·
+`src/lib` roadmap, simulated answers and recap drawing. Add `#year` to the address to open the story.

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { personalProfile } from '../data/personal'
 import { sampleProfile } from '../data/sample'
 import { buildPlan } from '../lib/plan'
+import { RECAP_LIMIT } from '../lib/recap'
 import type { Achievement, Challenge, ChatMessage, Goal, PlanGoal, Profile, Skill, Theme } from '../types'
 
 export const PROFILES: Profile[] = [personalProfile, sampleProfile]
@@ -121,9 +122,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             achievements: exists
               ? s.achievements.map((a) => (a.id === achievement.id ? achievement : a))
               : [...s.achievements, achievement],
-            // A new completed, non-sensitive item joins the recap; others never do by default.
+            // A new completed, non-sensitive item joins the recap if there is room; others never do by default.
             shared:
-              !exists && achievement.status === 'completed' && !achievement.sensitive
+              !exists && achievement.status === 'completed' && !achievement.sensitive && s.shared.filter((id) => !s.removed.includes(id)).length < RECAP_LIMIT
                 ? [...s.shared, achievement.id]
                 : s.shared,
           }
